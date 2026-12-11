@@ -8,7 +8,8 @@ export class AppConfig {
   static network: SolanaCluster = {
     id: 'solana:mainnet',
     label: 'Mainnet',
-    url: process.env.EXPO_PUBLIC_RPC_URL ?? 'https://api.mainnet-beta.solana.com',
+    // `||`, not `??`: CI sets the variable to an empty string when it is not configured.
+    url: process.env.EXPO_PUBLIC_RPC_URL || 'https://api.mainnet-beta.solana.com',
   }
   static jupiterUrl = 'https://api.jup.ag/swap/v1'
   static slippageBps = 50

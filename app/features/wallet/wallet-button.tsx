@@ -49,14 +49,16 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   connected: {
-    backgroundColor: colors.successSoft,
+    backgroundColor: colors.cardRaised,
+    borderColor: colors.border,
+    borderWidth: 1,
   },
   connectedText: {
-    color: colors.success,
+    color: colors.primary,
     fontWeight: '600',
   },
   text: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+    color: colors.onPrimary,
+    fontWeight: '700',
   },
 })

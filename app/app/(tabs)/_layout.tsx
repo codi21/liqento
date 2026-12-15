@@ -6,11 +6,12 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.ink,
+        tabBarActiveTintColor: colors.primary,
         tabBarIcon: () => null,
         tabBarIconStyle: { display: 'none' },
         tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { fontSize: 15, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 15, fontWeight: '700' },
+        tabBarStyle: { backgroundColor: colors.background, borderTopColor: colors.border },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Invest' }} />

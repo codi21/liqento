@@ -40,10 +40,10 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   selected: {
-    backgroundColor: colors.card,
+    backgroundColor: colors.primary,
   },
   selectedText: {
-    color: colors.ink,
+    color: colors.onPrimary,
   },
   text: {
     color: colors.muted,
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   },
   toggle: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.border,
+    backgroundColor: colors.cardRaised,
     borderRadius: 999,
     flexDirection: 'row',
     padding: 3,

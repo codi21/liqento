@@ -124,7 +124,7 @@ export function SwapPanel({
   return (
     <View style={appStyles.card}>
       <View style={appStyles.row}>
-        <Text style={appStyles.label}>You pay</Text>
+        <Text style={appStyles.eyebrow}>You pay</Text>
         {account ? (
           <Text style={appStyles.label}>
             Balance: {balance === undefined ? '…' : `${formatAmount(balance)} ${pay.symbol}`}
@@ -294,8 +294,9 @@ const styles = StyleSheet.create({
   amountInput: {
     color: colors.ink,
     flex: 1,
-    fontSize: 36,
+    fontSize: 40,
     fontWeight: 'bold',
+    letterSpacing: -1,
     padding: 0,
   },
   amountRow: {
@@ -304,7 +305,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.cardRaised,
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -318,20 +319,20 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   chipTextSelected: {
-    color: '#FFFFFF',
+    color: colors.onPrimary,
   },
   investButton: {
     alignItems: 'center',
     backgroundColor: colors.primary,
-    borderRadius: 14,
+    borderRadius: 999,
     marginTop: 4,
-    paddingVertical: 16,
+    paddingVertical: 17,
   },
   investButtonDisabled: {
     opacity: 0.4,
   },
   investText: {
-    color: '#FFFFFF',
+    color: colors.onPrimary,
     fontSize: 16,
     fontWeight: 'bold',
   },

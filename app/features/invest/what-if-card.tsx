@@ -29,7 +29,7 @@ export function WhatIfCard({ coinId, symbol }: { coinId: string; symbol: string 
 
   return (
     <View style={appStyles.card}>
-      <Text style={appStyles.label}>
+      <Text style={appStyles.eyebrow}>
         If you had put ${STAKE} in {symbol} 30 days ago
       </Text>
       <View style={[appStyles.row, { alignItems: 'baseline' }]}>

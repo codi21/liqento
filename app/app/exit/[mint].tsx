@@ -1,5 +1,6 @@
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { ScrollView, Text } from 'react-native'
+import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { appStyles } from '@/constants/app-styles'
 import { SwapPanel } from '@/features/invest/swap-panel'
 import { USDC } from '@/lib/tokens'
@@ -18,6 +19,7 @@ export default function ExitScreen() {
       </Text>
       <SwapPanel action="Exit to" out={USDC} payOptions={[token]} poolAddress={null} title={`Exit ${params.symbol}`} />
       <Text style={appStyles.label}>You keep control: nothing moves until you sign in your own wallet.</Text>
+      <CoinGeckoAttribution />
     </ScrollView>
   )
 }

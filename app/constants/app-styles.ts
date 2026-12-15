@@ -1,32 +1,44 @@
 import { StyleSheet } from 'react-native'
 
 export const colors = {
-  background: '#F5F6F8',
-  border: '#E3E6EB',
-  card: '#FFFFFF',
-  danger: '#B3261E',
-  dangerSoft: '#FCEBEA',
-  ink: '#0E1525',
-  muted: '#667085',
-  primary: '#0E1525',
-  success: '#12805C',
-  successSoft: '#E4F5EE',
-  warning: '#9A6700',
-  warningSoft: '#FFF4D6',
+  background: '#000000',
+  border: '#1E2230',
+  card: '#0E1016',
+  cardRaised: '#171A23',
+  cyan: '#22D3EE',
+  danger: '#FF5C6C',
+  dangerSoft: '#2A1216',
+  ink: '#F5F7FA',
+  muted: '#8B93A7',
+  onPrimary: '#0A0C10',
+  primary: '#C6F432',
+  purple: '#A855F7',
+  success: '#3DDC97',
+  successSoft: '#0F2A20',
+  warning: '#FFC555',
+  warningSoft: '#2B220F',
 }
 
 export const appStyles = StyleSheet.create({
   card: {
     backgroundColor: colors.card,
     borderColor: colors.border,
-    borderRadius: 16,
+    borderRadius: 22,
     borderWidth: 1,
-    gap: 8,
-    padding: 16,
+    gap: 10,
+    padding: 18,
+  },
+  eyebrow: {
+    color: colors.muted,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
   },
   label: {
     color: colors.muted,
     fontSize: 13,
+    lineHeight: 18,
   },
   row: {
     alignItems: 'center',
@@ -59,6 +71,7 @@ export const appStyles = StyleSheet.create({
     color: colors.ink,
     fontSize: 20,
     fontWeight: 'bold',
+    letterSpacing: -0.3,
   },
   value: {
     color: colors.ink,

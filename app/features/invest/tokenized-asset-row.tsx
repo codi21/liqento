@@ -1,6 +1,6 @@
 import { Image } from 'expo-image'
 import { Link } from 'expo-router'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { appStyles, colors } from '@/constants/app-styles'
 import { TokenizedAsset } from '@/lib/api'
 import { formatPct, formatUsd } from '@/lib/tokens'
@@ -14,7 +14,7 @@ export function TokenizedAssetRow({ asset }: { asset: TokenizedAsset }) {
         pathname: '/invest/[id]',
       }}
     >
-      <Pressable style={[appStyles.row, { gap: 12, paddingVertical: 8 }]}>
+      <Pressable style={StyleSheet.flatten([appStyles.row, { gap: 12, paddingVertical: 8 }])}>
         <Image source={asset.image} style={{ borderRadius: 18, height: 36, width: 36 }} />
         <View style={{ flex: 1 }}>
           <Text numberOfLines={1} style={appStyles.value}>

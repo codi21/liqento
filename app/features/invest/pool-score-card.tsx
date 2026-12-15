@@ -29,7 +29,7 @@ export function PoolScoreCard({ pool }: { pool: Pool }) {
     <View style={appStyles.card}>
       <View style={appStyles.row}>
         <View style={{ flex: 1 }}>
-          <Text style={appStyles.label}>Where your money goes</Text>
+          <Text style={appStyles.eyebrow}>Where your money goes</Text>
           <Text style={appStyles.title}>
             {pool.name} on {dexName(pool.dex)}
           </Text>
@@ -40,7 +40,7 @@ export function PoolScoreCard({ pool }: { pool: Pool }) {
         </View>
       </View>
 
-      <Text style={[appStyles.label, { marginTop: 8 }]}>Why this pool</Text>
+      <Text style={[appStyles.eyebrow, { marginTop: 8 }]}>Why this pool</Text>
       {pool.factors.map((factor) => (
         <View key={factor.id} style={appStyles.stack}>
           <View style={appStyles.row}>
@@ -93,11 +93,11 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   badgeLabel: {
-    color: '#FFFFFF',
+    color: colors.onPrimary,
     fontSize: 11,
   },
   badgeScore: {
-    color: '#FFFFFF',
+    color: colors.onPrimary,
     fontSize: 22,
     fontWeight: 'bold',
   },

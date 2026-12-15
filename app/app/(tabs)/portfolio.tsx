@@ -67,8 +67,10 @@ export default function PortfolioScreen() {
 
         {account ? (
           <View style={appStyles.card}>
-            <Text style={appStyles.label}>Total value</Text>
-            <Text style={[appStyles.title, { fontSize: 32 }]}>{prices.data ? formatUsd(total) : '…'}</Text>
+            <Text style={appStyles.eyebrow}>Total value</Text>
+            <Text style={[appStyles.title, { fontSize: 40, letterSpacing: -1 }]}>
+              {prices.data ? formatUsd(total) : '…'}
+            </Text>
             {balances.isLoading ? <ActivityIndicator color={colors.ink} /> : null}
             {balances.error ? <Text style={appStyles.textDanger}>{formatError(balances.error)}</Text> : null}
             {valued.map((holding) => (

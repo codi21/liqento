@@ -2,6 +2,7 @@ import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 import { Link } from 'expo-router'
 import { ActivityIndicator, Linking, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { Heading, Orbit, ui } from '@/components/discovery'
 import { AppHeader } from '@/components/app-header'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { AppConfig } from '@/constants/app-config'
@@ -61,20 +62,57 @@ export default function PortfolioScreen() {
           />
         }
       >
-        <AppHeader subtitle="Your money, in one place" />
-
-        {!account ? <Text style={appStyles.text}>Connect your wallet to see your portfolio.</Text> : null}
+        <AppHeader />
+        <Heading title="Portfolio" />
+        {!account && (
+          <View style={[ui.panel, { backgroundColor: '#101D16' }]}>
+            <Orbit color={colors.primary} />
+            <Text style={[ui.section, { marginRight: 48 }]}>Your holdings</Text>
+            <Text style={[ui.note, { marginRight: 38 }]}>
+              Connect your wallet above to see your balances and their value in dollars.
+            </Text>
+            <Link href="/markets" style={ui.link}>
+              Explore markets →
+            </Link>
+          </View>
+        )}
 
         {account ? (
-          <View style={appStyles.card}>
-            <Text style={appStyles.eyebrow}>Total value</Text>
+          <View style={ui.panel}>
+            <Text style={appStyles.eyebrow}>Estimated balance · USD</Text>
             <Text style={[appStyles.title, { fontSize: 40, letterSpacing: -1 }]}>
-              {prices.data ? formatUsd(total) : '…'}
+              {prices.error ? <Text style={appStyles.textDanger}>{formatError(prices.error)}</Text> : null}
+              {prices.data && valued.some((item) => item.usd === null) && (
+                <Text style={ui.note}>Assets without a price are excluded from this estimate.</Text>
+              )}
+              {balances.data && !valued.length && (
+                <Link href="/" style={ui.link}>
+                  Explore investments →
+                </Link>
+              )}
+              {balances.isLoading
+                ? '…'
+                : balances.error || prices.error
+                  ? '—'
+                  : valued.length === 0
+                    ? formatUsd(0)
+                    : prices.data
+                      ? formatUsd(total)
+                      : '…'}
             </Text>
+            {prices.error ? <Text style={appStyles.textDanger}>{formatError(prices.error)}</Text> : null}
+            {prices.data && valued.some((item) => item.usd === null) && (
+              <Text style={ui.note}>Assets without a price are excluded from this estimate.</Text>
+            )}
+            {balances.data && !valued.length && (
+              <Link href="/" style={ui.link}>
+                Explore investments →
+              </Link>
+            )}
             {balances.isLoading ? <ActivityIndicator color={colors.ink} /> : null}
             {balances.error ? <Text style={appStyles.textDanger}>{formatError(balances.error)}</Text> : null}
             {valued.map((holding) => (
-              <View key={holding.mint} style={[appStyles.row, { paddingVertical: 6 }]}>
+              <View key={holding.mint} style={[appStyles.row, { paddingVertical: 12 }]}>
                 <View style={{ flex: 1 }}>
                   <Text style={appStyles.value}>{symbolOf(holding.mint)}</Text>
                   <Text style={appStyles.label}>{formatAmount(holding.amount, 6)}</Text>
@@ -83,7 +121,7 @@ export default function PortfolioScreen() {
                 {holding.mint === USDC.mint ? null : (
                   <Link
                     href={exitHref(holding.mint, holding.decimals, symbolOf(holding.mint))}
-                    style={{ color: colors.muted, fontWeight: '600', paddingLeft: 12 }}
+                    style={{ color: colors.primary, fontWeight: '600', paddingLeft: 12 }}
                   >
                     Sell
                   </Link>
@@ -94,14 +132,17 @@ export default function PortfolioScreen() {
           </View>
         ) : null}
 
-        <View style={appStyles.card}>
-          <Text style={appStyles.title}>Guardian</Text>
+        <View style={[ui.panel, { backgroundColor: '#171025' }]}>
+          <Text style={[appStyles.eyebrow, { color: '#C598FF' }]}>Market alerts</Text>
+          <Text style={ui.section}>Guardian</Text>
           {pools.length === 0 ? (
             <Text style={appStyles.label}>Guardian starts watching the markets you use after your first purchase.</Text>
+          ) : guardian.isLoading ? (
+            <ActivityIndicator color={colors.cyan} />
           ) : guardian.error ? (
             <Text style={appStyles.textDanger}>{formatError(guardian.error)}</Text>
           ) : guardian.data?.length === 0 ? (
-            <Text style={appStyles.textSuccess}>All clear. No risk alerts on the markets you use.</Text>
+            <Text style={appStyles.textSuccess}>No alerts reported for your monitored markets.</Text>
           ) : (
             guardian.data?.map((alert) => {
               const exit = exitFor(alert.pool, alert.message)
@@ -122,11 +163,13 @@ export default function PortfolioScreen() {
           <CoinGeckoAttribution />
         </View>
 
-        <View style={appStyles.card}>
-          <Text style={appStyles.title}>Activity</Text>
-          {activity.data?.length ? null : <Text style={appStyles.label}>Nothing yet.</Text>}
+        <View style={{ gap: 12 }}>
+          <Text style={ui.section}>Recent activity</Text>
+          {activity.data?.length ? null : (
+            <Text style={appStyles.label}>Your Liqento transactions will appear here.</Text>
+          )}
           {activity.data?.map((item) => (
-            <View key={item.signature} style={[appStyles.row, { paddingVertical: 6 }]}>
+            <View key={item.signature} style={[appStyles.row, { paddingVertical: 12 }]}>
               <View style={{ flex: 1 }}>
                 <Text style={appStyles.value}>
                   {formatAmount(item.inAmount)} {item.inSymbol} → {formatAmount(item.outAmount, 6)} {item.outSymbol}

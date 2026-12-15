@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
+import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useAppMode } from '@/components/app-mode'
@@ -23,14 +24,19 @@ type Step =
 const QUICK_AMOUNTS: Record<string, string[]> = { SOL: ['0.01', '0.05', '0.1'], USDC: ['5', '10', '25'] }
 
 export function SwapPanel({
+  action = 'Buy',
   out,
   payOptions,
   poolAddress,
+  riskNote,
   title,
 }: {
+  action?: string
   out: Token
   payOptions: Token[]
   poolAddress: string | null
+  /** A reason to think twice. When set, the user has to acknowledge it before signing. */
+  riskNote?: string | null
   title: string
 }) {
   const { account, connection, signAndSendTransactions } = useMobileWallet()
@@ -41,6 +47,7 @@ export function SwapPanel({
   const [pay, setPay] = useState(payOptions[0])
   const [amount, setAmount] = useState('')
   const [step, setStep] = useState<Step>({ kind: 'idle' })
+  const [isRiskAccepted, setIsRiskAccepted] = useState(false)
 
   const units = toBaseUnits(amount, pay.decimals)
   const prices = usePrices([pay.mint, out.mint])
@@ -59,6 +66,7 @@ export function SwapPanel({
   const isOverBalance = spendable !== undefined && payAmount > spendable
   const isWorking = step.kind === 'working'
   const canInvest = !!account && !!quote.data && !isOverBalance && !isWorking
+  const needsRiskCheck = !!riskNote && !isRiskAccepted
 
   async function invest() {
     if (!account || !units) {
@@ -102,6 +110,9 @@ export function SwapPanel({
         // Could not confirm in time. It may still land, so it stays visible as pending.
       }
       await saveActivity({ ...entry, status })
+      void Haptics.notificationAsync(
+        status === 'failed' ? Haptics.NotificationFeedbackType.Error : Haptics.NotificationFeedbackType.Success,
+      ).catch(() => {})
       setStep({ kind: 'done', signature, status })
       setAmount('')
       void queryClient.invalidateQueries({ queryKey: ['wallet-balances'] })
@@ -159,6 +170,11 @@ export function SwapPanel({
             </Text>
           </Pressable>
         ))}
+        {spendable ? (
+          <Pressable onPress={() => setAmount(toPlainAmount(spendable, pay.decimals))} style={styles.chip}>
+            <Text style={styles.chipText}>Max</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       {units ? (
@@ -200,13 +216,22 @@ export function SwapPanel({
       ) : null}
       {quote.isError && units ? <Text style={appStyles.textDanger}>{formatError(quote.error)}</Text> : null}
 
+      {riskNote ? (
+        <View style={[styles.outcome, { backgroundColor: colors.warningSoft }]}>
+          <Text style={{ color: colors.warning, fontWeight: '600' }}>Check before you sign</Text>
+          <Text style={{ color: colors.warning }}>{riskNote}</Text>
+        </View>
+      ) : null}
+
       {account ? (
         <Pressable
           disabled={!canInvest}
-          onPress={() => void invest()}
+          onPress={() => (needsRiskCheck ? setIsRiskAccepted(true) : void invest())}
           style={[styles.investButton, !canInvest && styles.investButtonDisabled]}
         >
-          <Text style={styles.investText}>{isWorking ? step.message : `Buy ${out.symbol}`}</Text>
+          <Text style={styles.investText}>
+            {isWorking ? step.message : needsRiskCheck ? 'I understand the risk' : `${action} ${out.symbol}`}
+          </Text>
         </Pressable>
       ) : (
         <View style={{ alignItems: 'center' }}>
@@ -220,8 +245,15 @@ export function SwapPanel({
   )
 }
 
+/** A number as plain digits ("0.000001", never "1e-6"), cut to the token's decimals. */
+function toPlainAmount(value: number, decimals: number) {
+  const factor = 10 ** Math.min(decimals, 6)
+  const text = (Math.floor(value * factor) / factor).toFixed(Math.min(decimals, 6))
+  return text.includes('.') ? text.replace(/\.?0+$/, '') : text
+}
+
 const OUTCOMES = {
-  confirmed: { color: colors.success, soft: colors.successSoft, text: 'Done. Your purchase is confirmed on Solana.' },
+  confirmed: { color: colors.success, soft: colors.successSoft, text: 'Done. Your operation is confirmed on Solana.' },
   failed: {
     color: colors.danger,
     soft: colors.dangerSoft,
@@ -314,6 +346,7 @@ const styles = StyleSheet.create({
   },
   quickRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
   },
   summary: {

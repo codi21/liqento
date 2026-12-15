@@ -1,4 +1,5 @@
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
+import { Link } from 'expo-router'
 import { ActivityIndicator, Linking, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AppHeader } from '@/components/app-header'
@@ -8,11 +9,15 @@ import { appStyles, colors } from '@/constants/app-styles'
 import { useActivity } from '@/features/portfolio/activity-store'
 import { useWalletBalances } from '@/features/wallet/use-wallet-balances'
 import { useGuardian, usePrices, useTokenizedAssets } from '@/lib/api'
-import { formatAmount, formatUsd, KNOWN_TOKENS } from '@/lib/tokens'
+import { formatAmount, formatUsd, KNOWN_TOKENS, USDC } from '@/lib/tokens'
 import { ellipsify } from '@/utils/ellipsify'
 import { formatError } from '@/utils/format-error'
 
 const STATUS_COLORS = { confirmed: colors.success, failed: colors.danger, pending: colors.warning }
+
+function exitHref(mint: string, decimals: number, symbol: string, reason?: string) {
+  return { params: { decimals: String(decimals), mint, reason, symbol }, pathname: '/exit/[mint]' as const }
+}
 
 export default function PortfolioScreen() {
   const { account } = useMobileWallet()
@@ -33,6 +38,12 @@ export default function PortfolioScreen() {
       usd: prices.data?.[holding.mint] ? holding.amount * prices.data[holding.mint] : null,
     }))
     .sort((a, b) => (b.usd ?? 0) - (a.usd ?? 0))
+  // Where "Exit" on a Guardian alert leads: the asset the user bought through that market, if they still hold it.
+  const exitFor = (pool: string, reason: string) => {
+    const mint = activity.data?.find((item) => item.poolAddress === pool)?.outMint
+    const holding = mint && mint !== USDC.mint ? balances.data?.[mint] : undefined
+    return holding ? exitHref(holding.mint, holding.decimals, symbolOf(holding.mint), reason) : null
+  }
   const total = valued.reduce((sum, holding) => sum + (holding.usd ?? 0), 0)
 
   return (
@@ -62,11 +73,19 @@ export default function PortfolioScreen() {
             {balances.error ? <Text style={appStyles.textDanger}>{formatError(balances.error)}</Text> : null}
             {valued.map((holding) => (
               <View key={holding.mint} style={[appStyles.row, { paddingVertical: 6 }]}>
-                <View>
+                <View style={{ flex: 1 }}>
                   <Text style={appStyles.value}>{symbolOf(holding.mint)}</Text>
                   <Text style={appStyles.label}>{formatAmount(holding.amount, 6)}</Text>
                 </View>
                 <Text style={appStyles.value}>{holding.usd === null ? 'No price' : formatUsd(holding.usd)}</Text>
+                {holding.mint === USDC.mint ? null : (
+                  <Link
+                    href={exitHref(holding.mint, holding.decimals, symbolOf(holding.mint))}
+                    style={{ color: colors.muted, fontWeight: '600', paddingLeft: 12 }}
+                  >
+                    Sell
+                  </Link>
+                )}
               </View>
             ))}
             <CoinGeckoAttribution />
@@ -82,14 +101,21 @@ export default function PortfolioScreen() {
           ) : guardian.data?.length === 0 ? (
             <Text style={appStyles.textSuccess}>All clear. No risk alerts on the markets you use.</Text>
           ) : (
-            guardian.data?.map((alert) => (
-              <Text
-                key={`${alert.pool}-${alert.code}`}
-                style={{ color: alert.level === 'critical' ? colors.danger : colors.warning }}
-              >
-                {alert.level === 'critical' ? 'Critical' : 'Warning'}: {alert.message}
-              </Text>
-            ))
+            guardian.data?.map((alert) => {
+              const exit = exitFor(alert.pool, alert.message)
+              return (
+                <View key={`${alert.pool}-${alert.code}`} style={[appStyles.row, { gap: 12 }]}>
+                  <Text style={{ color: alert.level === 'critical' ? colors.danger : colors.warning, flex: 1 }}>
+                    {alert.level === 'critical' ? 'Critical' : 'Warning'}: {alert.message}
+                  </Text>
+                  {exit ? (
+                    <Link href={exit} style={{ color: colors.danger, fontWeight: 'bold' }}>
+                      Exit
+                    </Link>
+                  ) : null}
+                </View>
+              )
+            })
           )}
           <CoinGeckoAttribution />
         </View>

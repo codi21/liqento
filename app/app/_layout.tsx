@@ -10,6 +10,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background }, headerShadowVisible: false }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="invest/[id]" options={{ headerBackTitle: 'Back', title: '' }} />
+        <Stack.Screen name="exit/[mint]" options={{ headerBackTitle: 'Back', title: '' }} />
       </Stack>
       <StatusBar style="dark" />
     </AppProviders>

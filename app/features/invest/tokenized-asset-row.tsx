@@ -10,7 +10,7 @@ export function TokenizedAssetRow({ asset }: { asset: TokenizedAsset }) {
     <Link
       asChild
       href={{
-        params: { id: asset.mint, issuer: asset.issuer, name: asset.name, symbol: asset.symbol },
+        params: { coin: asset.id, id: asset.mint, issuer: asset.issuer, name: asset.name, symbol: asset.symbol },
         pathname: '/invest/[id]',
       }}
     >

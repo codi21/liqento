@@ -127,3 +127,16 @@ export function useGuardian(pools: string[]) {
     refetchInterval: 120_000,
   })
 }
+
+/** Hourly USD prices for the last 30 days, oldest first. `id` is a CoinGecko coin id. */
+export function usePriceHistory(id: string | undefined) {
+  return useQuery({
+    enabled: !!id,
+    queryFn: () =>
+      api<{ prices: [number, number][] }>(`/markets/${id}/chart?days=30`).then((r) =>
+        r.prices.map(([, price]) => price),
+      ),
+    queryKey: ['price-history', id],
+    staleTime: 300_000,
+  })
+}
